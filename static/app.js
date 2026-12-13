@@ -41,7 +41,7 @@ function statusText() {
 
 function render() {
   const board = $("board");
-  board.innerHTML = "";
+board.replaceChildren();
 
   const files = flipped ? "hgfedcba" : "abcdefgh";
   const ranks = flipped ? "12345678" : "87654321";
