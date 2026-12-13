@@ -41,7 +41,18 @@ function statusText() {
 
 function render() {
   const board = $("board");
-board.replaceChildren();
+
+  // Create the 64 squares only once.
+  if (board.children.length !== 64) {
+    board.replaceChildren();
+
+    for (let i = 0; i < 64; i++) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "square";
+      board.appendChild(button);
+    }
+  }
 
   const files = flipped ? "hgfedcba" : "abcdefgh";
   const ranks = flipped ? "12345678" : "87654321";
@@ -50,31 +61,35 @@ board.replaceChildren();
     for (let fi = 0; fi < 8; fi++) {
       const square = files[fi] + ranks[ri];
       const piece = pieces[square];
-      const button = document.createElement("button");
+      const button = board.children[ri * 8 + fi];
 
-      button.type = "button";
       button.dataset.square = square;
-      button.className = "square " + ((ri + fi) % 2 ? "dark" : "light");
-      button.textContent = piece ? icons[piece.piece] : "";
       button.setAttribute("aria-label", square);
+      button.className =
+        "square " + ((ri + fi) % 2 ? "dark" : "light");
 
-      if (selected === square) button.classList.add("selected");
+      button.textContent = piece ? icons[piece.piece] : "";
+
+      if (selected === square) {
+        button.classList.add("selected");
+      }
 
       const target = legal.some(move =>
-        move.slice(0,2) === selected && move.slice(2,4) === square
+        move.slice(0, 2) === selected &&
+        move.slice(2, 4) === square
       );
 
       if (selected && target) {
         button.classList.add(piece ? "capture" : "target");
       }
-
-      board.appendChild(button);
     }
   }
 
-  $("status").textContent = busy ? "Computer is thinking…" : statusText();
+  $("status").textContent =
+    busy ? "Computer is thinking…" : statusText();
 
   $("moves").innerHTML = "";
+
   for (let i = 1; i < history.length; i += 2) {
     const li = document.createElement("li");
     li.textContent = Math.ceil(i / 2) + ". " +
@@ -95,7 +110,7 @@ async function loadPosition(nextFen) {
   return result;
 }
 
-// One click listener for the whole board.
+// One click listener for the permanent board.
 $("board").addEventListener("click", event => {
   const squareButton = event.target.closest("button.square");
   if (squareButton) tap(squareButton.dataset.square);
