@@ -68,8 +68,8 @@ main {
   height: 100%;
   min-width: 0;
   min-height: 0;
-  padding: 0;
   margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   display: flex;
@@ -79,7 +79,6 @@ main {
   font-size: clamp(24px, 6vw, 58px);
   line-height: 1;
   cursor: pointer;
-  opacity: 1 !important;
 }
 
 #board .light { background: #eeeed2; }
@@ -95,17 +94,14 @@ main {
 #board .black-piece {
   color: black !important;
   -webkit-text-fill-color: black !important;
-  -webkit-text-stroke: 0 !important;
 }
 
-/* Selected square */
 #board .selected {
   background: #f6e65b !important;
   outline: 3px solid white;
   outline-offset: -3px;
 }
 
-/* MUCH SMALLER legal move dots */
 #board .target::after {
   content: "";
   position: absolute;
@@ -116,42 +112,39 @@ main {
   max-width: 11px;
   max-height: 11px;
   border-radius: 50%;
-  background: rgba(25, 35, 25, 0.38);
+  background: rgba(25,35,25,.38);
   pointer-events: none;
 }
 
-/* Small capture marker */
 #board .capture {
-  box-shadow: inset 0 0 0 3px rgba(180, 40, 40, 0.65);
+  box-shadow: inset 0 0 0 3px rgba(180,40,40,.65);
 }
 
-button, select {
-  padding: 10px 13px;
-  margin: 4px 2px;
-  border-radius: 6px;
+button, select, input {
+  padding: 11px;
+  margin: 5px 0;
+  border-radius: 7px;
   border: 1px solid #505968;
-  cursor: pointer;
 }
 
 button {
   background: #d6a94b;
   color: #171717;
   font-weight: bold;
+  cursor: pointer;
 }
 
+button:hover { background: #edc36a; }
+
 select, input {
+  width: 100%;
   background: #171d26;
   color: white;
-  width: 100%;
-  padding: 10px;
-  margin: 5px 0 12px;
-  border: 1px solid #505968;
-  border-radius: 6px;
 }
 
 .setting {
   margin: 15px 0;
-  padding: 12px;
+  padding: 14px;
   background: #222832;
   border-radius: 8px;
 }
@@ -159,7 +152,40 @@ select, input {
 .setting label {
   display: block;
   font-weight: bold;
-  margin-bottom: 7px;
+  margin-bottom: 8px;
+}
+
+.color-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.color-choice button {
+  padding: 15px 8px;
+  border: 2px solid transparent;
+}
+
+#chooseWhite {
+  background: #fff;
+  color: #111;
+}
+
+#chooseBlack {
+  background: #111;
+  color: #fff;
+  border-color: #777;
+}
+
+.color-choice button.active {
+  border: 3px solid #e7bd52;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+#selectedColor {
+  color: #f0d27a;
+  font-weight: bold;
+  margin-top: 10px;
 }
 
 .stat {
@@ -198,101 +224,136 @@ select, input {
 <main>
 <section class="game-layout">
 
-  <div class="panel">
-    <h2>Chessboard</h2>
-    <p id="status">Loading board...</p>
+<div class="panel">
+  <h2>Chessboard</h2>
+  <p id="status">Loading board...</p>
 
-    <div class="board-frame">
-      <div id="board"></div>
-    </div>
-
-    <p id="hint">Choose your settings and start playing!</p>
-    <p id="coach"></p>
-
-    <button id="newGame" type="button">New Game</button>
-    <button id="undo" type="button">Undo</button>
-    <button id="flip" type="button">Flip Board</button>
-
-    <h3>Moves</h3>
-    <div id="moves"></div>
+  <div class="board-frame">
+    <div id="board"></div>
   </div>
 
-  <aside class="panel">
-    <h2>Game Settings</h2>
+  <p id="hint">Choose your settings and start playing!</p>
+  <p id="coach"></p>
 
-    <div class="setting">
-      <label for="playerColor">Choose your color</label>
-      <select id="playerColor">
-        <option value="white">Play as White</option>
-        <option value="black">Play as Black</option>
-      </select>
+  <button id="newGame" type="button">New Game</button>
+  <button id="undo" type="button">Undo</button>
+  <button id="flip" type="button">Flip Board</button>
+
+  <h3>Moves</h3>
+  <div id="moves"></div>
+</div>
+
+<aside class="panel">
+  <h2>Game Settings</h2>
+
+  <div class="setting">
+    <label>Choose Your Color</label>
+
+    <div class="color-choice">
+      <button id="chooseWhite" class="active" type="button">
+        ♔ Play White
+      </button>
+
+      <button id="chooseBlack" type="button">
+        ♚ Play Black
+      </button>
     </div>
 
-    <div class="setting">
-      <label for="botElo">Bot ELO / Difficulty</label>
-      <select id="botElo">
-        <option value="400">400 - Very Easy</option>
-        <option value="600">600 - Easy</option>
-        <option value="800" selected>800 - Beginner</option>
-        <option value="1000">1000 - Casual</option>
-        <option value="1200">1200 - Medium</option>
-        <option value="1400">1400 - Challenging</option>
-        <option value="1600">1600 - Hard</option>
-        <option value="1800">1800 - Very Hard</option>
-        <option value="2000">2000 - Expert</option>
-      </select>
-    </div>
+    <p id="selectedColor">You are playing as White</p>
 
-    <button id="applySettings" type="button">Apply Settings</button>
+    <input type="hidden" id="playerColor" value="white">
+  </div>
 
-    <div class="setting">
-      <h3>Your Rating</h3>
-      <div class="stat"><strong id="playerRating">800</strong>Current ELO</div>
-      <div class="stat"><strong id="ratingChange">+0</strong>Last Rating Change</div>
-      <div class="stat"><strong id="winCount">0</strong>Wins</div>
-      <div class="stat"><strong id="lossCount">0</strong>Losses</div>
-      <div class="stat"><strong id="drawCount">0</strong>Draws</div>
-    </div>
+  <div class="setting">
+    <label for="botElo">Choose Bot Difficulty</label>
 
-    <h2>Account</h2>
-    <div id="authPanel">
-      <p id="authMessage"></p>
+    <select id="botElo">
+      <option value="400">400 - Very Easy</option>
+      <option value="600">600 - Easy</option>
+      <option value="800" selected>800 - Beginner</option>
+      <option value="1000">1000 - Casual</option>
+      <option value="1200">1200 - Medium</option>
+      <option value="1400">1400 - Challenging</option>
+      <option value="1600">1600 - Hard</option>
+      <option value="1800">1800 - Very Hard</option>
+      <option value="2000">2000 - Expert</option>
+    </select>
+  </div>
 
-      <h3>Create Account</h3>
-      <form id="registerForm">
-        <input name="username" placeholder="Username" required>
-        <input name="password" type="password" placeholder="Password" required>
-        <button type="submit">Register</button>
-      </form>
+  <button id="applySettings" type="button">
+    Apply Settings & New Game
+  </button>
 
-      <h3>Log In</h3>
-      <form id="loginForm">
-        <input name="username" placeholder="Username" required>
-        <input name="password" type="password" placeholder="Password" required>
-        <button type="submit">Log In</button>
-      </form>
-    </div>
+  <div class="setting">
+    <h3>Your Rating</h3>
+    <div class="stat"><strong id="playerRating">800</strong>Current ELO</div>
+    <div class="stat"><strong id="ratingChange">+0</strong>Last Rating Change</div>
+    <div class="stat"><strong id="winCount">0</strong>Wins</div>
+    <div class="stat"><strong id="lossCount">0</strong>Losses</div>
+    <div class="stat"><strong id="drawCount">0</strong>Draws</div>
+  </div>
 
-    <div id="profilePanel">
-      <p id="accountState"></p>
-      <h3 id="pName"></h3>
-      <p id="pElo"></p>
-      <p id="pRecord"></p>
-      <button id="logoutBtn" type="button">Log Out</button>
-    </div>
+  <h2>Account</h2>
 
-    <h3>Opponent</h3>
-    <p id="opponentElo"></p>
+  <div id="authPanel">
+    <p id="authMessage"></p>
 
-    <h3>Saved Games</h3>
-    <button id="loadGames" type="button">Load Games</button>
-    <div id="savedGames"></div>
-  </aside>
+    <h3>Create Account</h3>
+    <form id="registerForm">
+      <input name="username" placeholder="Username" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <button type="submit">Register</button>
+    </form>
+
+    <h3>Log In</h3>
+    <form id="loginForm">
+      <input name="username" placeholder="Username" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <button type="submit">Log In</button>
+    </form>
+  </div>
+
+  <div id="profilePanel">
+    <p id="accountState"></p>
+    <h3 id="pName"></h3>
+    <p id="pElo"></p>
+    <p id="pRecord"></p>
+    <button id="logoutBtn" type="button">Log Out</button>
+  </div>
+
+  <h3>Opponent</h3>
+  <p id="opponentElo"></p>
+
+  <h3>Saved Games</h3>
+  <button id="loadGames" type="button">Load Games</button>
+  <div id="savedGames"></div>
+</aside>
 
 </section>
 </main>
 
+<script>
+const colorInput = document.getElementById("playerColor");
+const whiteButton = document.getElementById("chooseWhite");
+const blackButton = document.getElementById("chooseBlack");
+const colorLabel = document.getElementById("selectedColor");
+
+function selectColor(color) {
+  colorInput.value = color;
+
+  whiteButton.classList.toggle("active", color === "white");
+  blackButton.classList.toggle("active", color === "black");
+
+  colorLabel.textContent =
+    color === "white"
+      ? "You are playing as White"
+      : "You are playing as Black";
+}
+
+whiteButton.addEventListener("click", () => selectColor("white"));
+blackButton.addEventListener("click", () => selectColor("black"));
+</script>
+
 <script src="/static/app.js"></script>
 </body>
 </html>
-
