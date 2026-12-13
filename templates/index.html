@@ -5,13 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chess Club</title>
-
   <link rel="stylesheet" href="/static/style.css">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -111,19 +108,27 @@
       align-items: center;
       justify-content: center;
       font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
-      font-size: clamp(24px, 6vw, 64px);
+      font-size: clamp(30px, 6.5vw, 68px);
+      font-weight: normal;
       line-height: 1;
       cursor: pointer;
+      -webkit-text-stroke: 1px rgba(0,0,0,.55);
+      text-shadow: 0 2px 3px rgba(0,0,0,.35);
     }
 
-    #board .light {
-      background: #ebecd0;
-      color: #171717;
+    #board .light { background: #ebecd0; }
+    #board .dark { background: #779952; }
+
+    #board .square.white-piece {
+      color: #fff;
+      -webkit-text-stroke: 1.5px #555;
+      text-shadow: 0 2px 3px rgba(0,0,0,.65);
     }
 
-    #board .dark {
-      background: #779952;
+    #board .square.black-piece {
       color: #171717;
+      -webkit-text-stroke: 1px #eee;
+      text-shadow: 0 2px 2px rgba(0,0,0,.45);
     }
 
     #board .selected {
@@ -135,11 +140,11 @@
       width: 25%;
       height: 25%;
       border-radius: 50%;
-      background: rgba(20, 60, 20, .4);
+      background: rgba(20,60,20,.4);
     }
 
     #board .capture {
-      outline: 5px solid rgba(20, 60, 20, .45);
+      outline: 5px solid rgba(20,60,20,.45);
       outline-offset: -5px;
     }
 
@@ -164,9 +169,7 @@
       cursor: pointer;
     }
 
-    button:hover {
-      background: #a3d160;
-    }
+    button:hover { background: #a3d160; }
 
     input, select {
       display: block;
@@ -184,13 +187,8 @@
       font-size: 13px;
     }
 
-    form {
-      margin-top: 15px;
-    }
-
-    form h3 {
-      font-size: 14px;
-    }
+    form { margin-top: 15px; }
+    form h3 { font-size: 14px; }
 
     #moves {
       color: #ddd;
@@ -198,159 +196,114 @@
       padding-left: 25px;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     @media (max-width: 800px) {
-      .game-layout {
-        grid-template-columns: 1fr;
-      }
-
-      .page {
-        margin: 12px auto;
-        padding: 0 10px;
-      }
-
-      .panel {
-        padding: 12px;
-      }
+      .game-layout { grid-template-columns: 1fr; }
+      .page { margin: 12px auto; padding: 0 10px; }
+      .panel { padding: 12px; }
     }
   </style>
 </head>
 
 <body>
+  <header>
+    <h1>♟ Chess Club</h1>
+  </header>
 
-<header>
-  <h1>♟ Chess Club</h1>
-</header>
+  <main class="page">
+    <section class="game-layout">
 
-<main class="page">
-  <section class="game-layout">
-
-    <div>
-      <div class="player-bar">
-        <strong>♟ Computer</strong>
-        <span class="rating" id="opponentDisplay">1200 ELO</span>
-      </div>
-
-      <div class="panel">
-        <h2>Play Chess</h2>
-        <p id="status">Loading board...</p>
-
-        <div class="board-frame">
-          <div id="board"></div>
+      <div>
+        <div class="player-bar">
+          <strong>♟ Computer</strong>
+          <span class="rating" id="opponentDisplay">1200 ELO</span>
         </div>
 
-        <p id="hint">Loading chess game...</p>
+        <div class="panel">
+          <h2>Play Chess</h2>
+          <p id="status">Loading board...</p>
 
-        <div>
-          <button id="newGame">New Game</button>
-          <button id="undo">Undo</button>
-          <button id="flip">Flip Board</button>
+          <div class="board-frame">
+            <div id="board"></div>
+          </div>
+
+          <p id="hint">Loading chess game...</p>
+
+          <div>
+            <button id="newGame">New Game</button>
+            <button id="undo">Undo</button>
+            <button id="flip">Flip Board</button>
+          </div>
+        </div>
+
+        <div class="player-bar">
+          <strong>♙ You</strong>
+          <span class="rating">White</span>
         </div>
       </div>
 
-      <div class="player-bar">
-        <strong>♙ You</strong>
-        <span class="rating">White</span>
-      </div>
-    </div>
+      <aside>
+        <div class="panel">
+          <h2>Game Settings</h2>
+          <label for="coach">Difficulty</label>
+          <select id="coach">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
 
-    <aside>
-      <div class="panel">
-        <h2>Game Settings</h2>
-
-        <label for="coach">Difficulty</label>
-        <select id="coach">
-          <option value="easy">Easy</option>
-          <option value="medium" selected>Medium</option>
-          <option value="hard">Hard</option>
-        </select>
-
-        <label for="opponentElo">Opponent ELO</label>
-        <input id="opponentElo" type="number" value="1200">
-      </div>
-
-      <div class="panel">
-        <h2>Move History</h2>
-        <ol id="moves"></ol>
-      </div>
-
-      <div class="panel">
-        <h2>Account</h2>
-
-        <div id="authPanel">
-          <p id="accountState">Guest</p>
-
-          <form id="registerForm">
-            <h3>Create Account</h3>
-            <input name="username" placeholder="Username" required>
-            <input name="password" type="password" placeholder="Password" required>
-            <button type="submit">Register</button>
-          </form>
-
-          <form id="loginForm">
-            <h3>Login</h3>
-            <input name="username" placeholder="Username" required>
-            <input name="password" type="password" placeholder="Password" required>
-            <button type="submit">Login</button>
-          </form>
-
-          <p id="authMessage"></p>
+          <label for="opponentElo">Opponent ELO</label>
+          <input id="opponentElo" type="number" value="1200">
         </div>
 
-        <button id="logoutBtn" class="hidden">Logout</button>
-      </div>
+        <div class="panel">
+          <h2>Move History</h2>
+          <ol id="moves"></ol>
+        </div>
 
-      <div class="panel hidden" id="profilePanel">
-        <h2>Your Profile</h2>
-        <p>Username: <span id="pName"></span></p>
-        <p>ELO: <span id="pElo"></span></p>
-        <p>Record: <span id="pRecord"></span></p>
-      </div>
+        <div class="panel">
+          <h2>Account</h2>
+          <div id="authPanel">
+            <p id="accountState">Guest</p>
 
-      <div class="panel">
-        <h2>Saved Games</h2>
-        <button id="loadGames">Load Games</button>
-        <ul id="savedGames"></ul>
-      </div>
-    </aside>
+            <form id="registerForm">
+              <h3>Create Account</h3>
+              <input name="username" placeholder="Username" required>
+              <input name="password" type="password" placeholder="Password" required>
+              <button type="submit">Register</button>
+            </form>
 
-  </section>
-</main>
+            <form id="loginForm">
+              <h3>Login</h3>
+              <input name="username" placeholder="Username" required>
+              <input name="password" type="password" placeholder="Password" required>
+              <button type="submit">Login</button>
+            </form>
 
-<script src="/static/app.js"></script>
+            <p id="authMessage"></p>
+          </div>
 
+          <button id="logoutBtn" class="hidden">Logout</button>
+        </div>
+
+        <div class="panel hidden" id="profilePanel">
+          <h2>Your Profile</h2>
+          <p>Username: <span id="pName"></span></p>
+          <p>ELO: <span id="pElo"></span></p>
+          <p>Record: <span id="pRecord"></span></p>
+        </div>
+
+        <div class="panel">
+          <h2>Saved Games</h2>
+          <button id="loadGames">Load Games</button>
+          <ul id="savedGames"></ul>
+        </div>
+      </aside>
+
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>
-
-
-/* Premium chess piece styling */
-#board .square {
-  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
-  font-size: clamp(30px, 6.5vw, 68px);
-  font-weight: normal;
-  line-height: 1;
-  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.65);
-  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.35);
-}
-
-/* White pieces */
-#board .square.light,
-#board .square.dark {
-  color: #171717;
-}
-
-#board .square.white-piece {
-  color: #fff;
-  -webkit-text-stroke: 1.5px #555;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
-}
-
-/* Black pieces */
-#board .square.black-piece {
-  color: #171717;
-  -webkit-text-stroke: 1px #eee;
-  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.45);
-}
