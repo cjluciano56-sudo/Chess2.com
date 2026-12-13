@@ -3,162 +3,104 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chess Club</title>
   <link rel="stylesheet" href="/static/style.css">
-  <style>
-    body {
-      background: #17202d;
-      color: white;
-      font-family: Arial, sans-serif;
-      margin: 0;
-    }
-    header {
-      padding: 20px;
-      background: #101722;
-      text-align: center;
-    }
-    main {
-      max-width: 1000px;
-      margin: 20px auto;
-      padding: 15px;
-    }
-    .panel {
-      background: #253448;
-      padding: 18px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-    }
-    .game-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 620px) minmax(220px, 1fr);
-      gap: 20px;
-    }
-    #board {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      width: 100%;
-      max-width: 600px;
-      aspect-ratio: 1;
-      border: 6px solid #101722;
-      margin: 15px auto;
-    }
-    #board .square {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
-      aspect-ratio: 1;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      font-size: clamp(25px, 6vw, 58px);
-      cursor: pointer;
-      position: relative;
-    }
-    #board .light { background: #f0d9b5; color: #111; }
-    #board .dark { background: #b58863; color: #111; }
-    #board .selected {
-      background: #f6e65b;
-      outline: 4px solid #fff;
-      outline-offset: -4px;
-    }
-    #board .target::after {
-      content: "";
-      width: 22%;
-      height: 22%;
-      background: #247447;
-      border-radius: 50%;
-      position: absolute;
-    }
-    #board .capture {
-      outline: 5px solid #247447;
-      outline-offset: -6px;
-    }
-    button, input, select {
-      padding: 10px;
-      margin: 5px;
-      border-radius: 7px;
-    }
-    button { cursor: pointer; }
-    .hidden { display: none; }
-    @media(max-width: 750px) {
-      .game-layout { grid-template-columns: 1fr; }
-    }
-  </style>
 </head>
 <body>
-  <header>
-    <h1>♟ Chess Club ♟</h1>
-    <p>Play chess against the computer</p>
-  </header>
 
-  <main>
-    <section class="panel">
-      <h2>Account</h2>
-      <p>Account: <span id="accountState">Guest</span></p>
-      <div id="authPanel">
-        <form id="registerForm">
-          <h3>Create account</h3>
-          <input name="username" placeholder="Username" required>
-          <input name="password" type="password" placeholder="Password" required>
-          <button type="submit">Register</button>
-        </form>
-        <form id="loginForm">
-          <h3>Sign in</h3>
-          <input name="username" placeholder="Username" required>
-          <input name="password" type="password" placeholder="Password" required>
-          <button type="submit">Login</button>
-        </form>
-        <p id="authMessage"></p>
-      </div>
-      <button id="logoutBtn" class="hidden">Log out</button>
-    </section>
+<header>
+  <h1>♟ Chess Club</h1>
+  <p>Play chess and improve your game.</p>
+</header>
 
-    <section id="profilePanel" class="panel hidden">
-      <h2>My Profile</h2>
-      <p>Username: <span id="pName"></span></p>
-      <p>Rating: <span id="pElo"></span></p>
-      <p>Record: <span id="pRecord"></span></p>
-    </section>
+<main>
+  <section class="game-layout">
 
-    <section class="game-layout">
-      <div class="panel">
-        <h2>Chessboard</h2>
-        <p id="status">Loading board...</p>
+    <div class="panel">
+      <h2>Chessboard</h2>
+
+      <p id="status">Loading board...</p>
+
       <div class="board-frame">
-  <div id="board"></div>
-</div>
-        <p id="hint">Loading chess game...</p>
-        <div>
-          <button id="newGame">New Game</button>
-          <button id="undo">Undo</button>
-          <button id="flip">Flip Board</button>
-        </div>
+        <canvas id="board" width="640" height="640">
+          Your browser does not support canvas.
+        </canvas>
       </div>
 
+      <p id="hint">Loading chess game...</p>
+
+      <div class="controls">
+        <button id="newGame">New Game</button>
+        <button id="undo">Undo</button>
+        <button id="flip">Flip Board</button>
+      </div>
+    </div>
+
+    <div class="sidebar">
+
       <div class="panel">
-        <h2>Game settings</h2>
-        <label for="coach">Computer difficulty</label>
+        <h2>Computer Opponent</h2>
+
+        <label for="coach">Difficulty</label>
         <select id="coach">
           <option value="easy">Easy</option>
           <option value="medium" selected>Medium</option>
           <option value="hard">Hard</option>
         </select>
 
-        <label for="opponentElo">Opponent rating</label>
+        <label for="opponentElo">Opponent ELO</label>
         <input id="opponentElo" type="number" value="1200">
-
-        <h3>Moves</h3>
-        <ol id="moves"></ol>
-
-        <h3>Saved games</h3>
-        <button id="loadGames">Load games</button>
-        <ol id="savedGames"></ol>
       </div>
-    </section>
-  </main>
 
-  <script src="/static/app.js"></script>
+      <div class="panel">
+        <h2>Move History</h2>
+        <ol id="moves"></ol>
+      </div>
+
+      <div class="panel">
+        <h2>Account</h2>
+
+        <div id="authPanel">
+          <p id="accountState">Guest</p>
+
+          <form id="registerForm">
+            <h3>Register</h3>
+            <input name="username" placeholder="Username" required>
+            <input name="password" type="password" placeholder="Password" required>
+            <button type="submit">Register</button>
+          </form>
+
+          <form id="loginForm">
+            <h3>Login</h3>
+            <input name="username" placeholder="Username" required>
+            <input name="password" type="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+          </form>
+
+          <p id="authMessage"></p>
+        </div>
+
+        <button id="logoutBtn" class="hidden">Logout</button>
+      </div>
+
+      <div class="panel hidden" id="profilePanel">
+        <h2>Profile</h2>
+        <p>Username: <span id="pName"></span></p>
+        <p>ELO: <span id="pElo"></span></p>
+        <p>Record: <span id="pRecord"></span></p>
+      </div>
+
+      <div class="panel">
+        <h2>Saved Games</h2>
+        <button id="loadGames">Load Games</button>
+        <ul id="savedGames"></ul>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
 </body>
 </html>
