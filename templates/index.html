@@ -8,9 +8,7 @@
 <link rel="stylesheet" href="/static/style.css">
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -25,20 +23,17 @@ header {
   border-bottom: 1px solid #343b46;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 25px;
-}
+header h1 { margin: 0; }
 
 main {
-  width: min(1100px, 96%);
+  width: min(1150px, 96%);
   margin: 25px auto;
 }
 
 .game-layout {
   display: grid;
-  grid-template-columns: minmax(280px, 620px) minmax(220px, 1fr);
-  gap: 22px;
+  grid-template-columns: minmax(280px, 620px) minmax(230px, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
@@ -50,9 +45,7 @@ main {
   min-width: 0;
 }
 
-.panel h2 {
-  margin-top: 0;
-}
+.panel h2 { margin-top: 0; }
 
 .board-frame {
   width: 100%;
@@ -63,63 +56,50 @@ main {
 }
 
 #board {
-  display: grid !important;
-  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
-  grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
-  width: 100% !important;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
 }
 
 #board .square {
-  position: relative;
-  width: 100% !important;
-  height: 100% !important;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
-  margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
+  margin: 0;
   border: 0;
   border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: "DejaVu Sans", "Segoe UI Symbol", sans-serif;
-  font-size: clamp(25px, 6vw, 58px);
+  font-size: clamp(24px, 6vw, 58px);
   line-height: 1;
   cursor: pointer;
   opacity: 1 !important;
   text-shadow: none !important;
 }
 
-#board .light {
-  background: #eeeed2 !important;
-}
+#board .light { background: #eeeed2; }
+#board .dark { background: #769656; }
 
-#board .dark {
-  background: #769656 !important;
-}
-
-/* White pieces: white fill and black border */
-#board .white-piece,
-#board .square.white-piece {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  -webkit-text-stroke: 1.8px #000000 !important;
+#board .white-piece {
+  color: white !important;
+  -webkit-text-fill-color: white !important;
+  -webkit-text-stroke: 1.8px black !important;
   paint-order: stroke fill;
   opacity: 1 !important;
-  text-shadow: none !important;
-  filter: none !important;
 }
 
-/* Black pieces */
-#board .black-piece,
-#board .square.black-piece {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
+#board .black-piece {
+  color: black !important;
+  -webkit-text-fill-color: black !important;
   -webkit-text-stroke: 0 !important;
   opacity: 1 !important;
-  text-shadow: none !important;
 }
 
 #board .selected {
@@ -141,25 +121,54 @@ main {
   box-shadow: inset 0 0 0 5px rgba(180,40,40,.75);
 }
 
-.panel button {
+button, select {
   padding: 10px 13px;
   margin: 4px 2px;
   border-radius: 6px;
   border: 1px solid #505968;
-  background: #d6a94b;
-  color: #171717;
-  font-weight: bold;
   cursor: pointer;
 }
 
-input {
-  width: 100%;
-  padding: 10px;
-  margin: 4px 0;
-  border-radius: 6px;
-  border: 1px solid #505968;
+button {
+  background: #d6a94b;
+  color: #171717;
+  font-weight: bold;
+}
+
+select, input {
   background: #171d26;
   color: white;
+  width: 100%;
+  padding: 10px;
+  margin: 5px 0 12px;
+  border: 1px solid #505968;
+  border-radius: 6px;
+}
+
+.setting {
+  margin: 15px 0;
+  padding: 12px;
+  background: #222832;
+  border-radius: 8px;
+}
+
+.setting label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.stat {
+  background: #222832;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 8px 0;
+}
+
+.stat strong {
+  display: block;
+  font-size: 23px;
+  color: #f0d27a;
 }
 
 #status {
@@ -167,22 +176,12 @@ input {
   font-weight: bold;
 }
 
-#hint, #coach {
-  color: #c4cbd5;
-}
+#hint, #coach { color: #c4cbd5; }
 
 @media (max-width: 760px) {
-  .game-layout {
-    grid-template-columns: 1fr;
-  }
-
-  main {
-    margin: 12px auto;
-  }
-
-  .panel {
-    padding: 12px;
-  }
+  .game-layout { grid-template-columns: 1fr; }
+  main { margin: 12px auto; }
+  .panel { padding: 12px; }
 }
 </style>
 </head>
@@ -204,7 +203,7 @@ input {
         <div id="board"></div>
       </div>
 
-      <p id="hint">Loading chess game...</p>
+      <p id="hint">Choose your settings and start playing!</p>
       <p id="coach"></p>
 
       <button id="newGame" type="button">New Game</button>
@@ -216,7 +215,58 @@ input {
     </div>
 
     <aside class="panel">
-      <h2>Player</h2>
+      <h2>Game Settings</h2>
+
+      <div class="setting">
+        <label for="playerColor">Choose your color</label>
+        <select id="playerColor">
+          <option value="white">Play as White</option>
+          <option value="black">Play as Black</option>
+        </select>
+      </div>
+
+      <div class="setting">
+        <label for="botElo">Bot ELO / Difficulty</label>
+        <select id="botElo">
+          <option value="400">400 - Very Easy</option>
+          <option value="600">600 - Easy</option>
+          <option value="800" selected>800 - Beginner</option>
+          <option value="1000">1000 - Casual</option>
+          <option value="1200">1200 - Medium</option>
+          <option value="1400">1400 - Challenging</option>
+          <option value="1600">1600 - Hard</option>
+          <option value="1800">1800 - Very Hard</option>
+          <option value="2000">2000 - Expert</option>
+        </select>
+      </div>
+
+      <button id="applySettings" type="button">Apply Settings</button>
+
+      <div class="setting">
+        <h3>Your Rating</h3>
+        <div class="stat">
+          <strong id="playerRating">800</strong>
+          Current ELO
+        </div>
+        <div class="stat">
+          <strong id="ratingChange">+0</strong>
+          Last Rating Change
+        </div>
+        <div class="stat">
+          <strong id="winCount">0</strong>
+          Wins
+        </div>
+        <div class="stat">
+          <strong id="lossCount">0</strong>
+          Losses
+        </div>
+        <div class="stat">
+          <strong id="drawCount">0</strong>
+          Draws
+        </div>
+      </div>
+
+      <h2>Account</h2>
 
       <div id="authPanel">
         <p id="authMessage"></p>
