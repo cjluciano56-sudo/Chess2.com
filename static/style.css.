@@ -106,3 +106,28 @@ main {
   font-size: 36px;
   line-height: 1;
 }
+
+#board {
+  width: 560px !important;
+  height: 560px !important;
+  display: grid !important;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+}
+
+#board .square {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: 42px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
