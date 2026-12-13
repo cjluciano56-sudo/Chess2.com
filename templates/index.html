@@ -324,3 +324,33 @@
 
 </body>
 </html>
+
+
+/* Premium chess piece styling */
+#board .square {
+  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
+  font-size: clamp(30px, 6.5vw, 68px);
+  font-weight: normal;
+  line-height: 1;
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* White pieces */
+#board .square.light,
+#board .square.dark {
+  color: #171717;
+}
+
+#board .square.white-piece {
+  color: #fff;
+  -webkit-text-stroke: 1.5px #555;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* Black pieces */
+#board .square.black-piece {
+  color: #171717;
+  -webkit-text-stroke: 1px #eee;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.45);
+}
