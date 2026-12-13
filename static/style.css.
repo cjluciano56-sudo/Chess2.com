@@ -69,3 +69,25 @@ main {
 
   cursor: pointer;
 }
+
+
+.board-frame {
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1 / 1;
+  margin: 15px auto;
+  overflow: hidden;
+  flex: none;
+}
+
+.board-frame #board {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+}
+
