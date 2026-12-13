@@ -76,3 +76,17 @@ main {
   cursor: pointer;
 }
 
+#board .square {
+  overflow: hidden;
+  font-size: clamp(20px, 4vw, 48px);
+  line-height: 1;
+}
+
+#board .square span,
+#board .square img {
+  max-width: 85%;
+  max-height: 85%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
