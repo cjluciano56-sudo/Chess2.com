@@ -38,97 +38,13 @@ main {
 
 #board {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  width: 100%;
-  max-width: 600px;
-  aspect-ratio: 1;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: min(100%, 600px);
+  aspect-ratio: 1 / 1;
   margin: 15px auto;
   border: 6px solid #101722;
   border-radius: 5px;
   overflow: hidden;
-}
-
-#board .square {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 0;
-  aspect-ratio: 1;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  font-size: clamp(25px, 6vw, 58px);
-  line-height: 1;
-  cursor: pointer;
-  position: relative;
-}
-
-#board .light {
-  background: #f0d9b5;
-  color: #161616;
-}
-
-#board .dark {
-  background: #b58863;
-  color: #161616;
-}
-
-#board .selected {
-  background: #f4df55;
-  outline: 4px solid white;
-  outline-offset: -4px;
-}
-
-#board .target::after {
-  content: "";
-  width: 22%;
-  height: 22%;
-  border-radius: 50%;
-  background: #247447;
-  opacity: .8;
-  position: absolute;
-}
-
-#board .capture {
-  outline: 5px solid #247447;
-  outline-offset: -6px;
-}
-
-button {
-  background: #d7a84b;
-  color: #182235;
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 15px;
-  margin: 5px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-input, select {
-  background: #101b2c;
-  color: white;
-  border: 1px solid #52657e;
-  border-radius: 8px;
-  padding: 11px;
-  margin: 7px 0 12px;
-}
-
-.hidden {
-  display: none;
-}
-
-#moves, #savedGames {
-  max-height: 200px;
-  overflow: auto;
-}
-
-#hint {
-  color: #f4d27a;
-}
-
-@media(max-width: 750px) {
-  .game-layout {
-    grid-template-columns: 1fr;
-  }
+  flex-shrink: 0;
 }
