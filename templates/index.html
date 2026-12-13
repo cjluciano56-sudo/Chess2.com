@@ -2,298 +2,272 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Club</title>
-<link rel="stylesheet" href="/static/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess Club</title>
 
-<style>
-* { box-sizing: border-box; }
+  <link rel="stylesheet" href="/static/style.css">
 
-body {
-  margin: 0;
-  background: #302e2b;
-  color: white;
-  font-family: Arial, sans-serif;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-header {
-  background: #262421;
-  padding: 18px 28px;
-  border-bottom: 1px solid #45423e;
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #20252d;
+      color: #f5f5f5;
+      font-family: Arial, sans-serif;
+    }
 
-header h1 {
-  margin: 0;
-  color: #81b64c;
-}
+    header {
+      background: #171b22;
+      padding: 18px 25px;
+      border-bottom: 1px solid #343b46;
+    }
 
-.page {
-  max-width: 1250px;
-  margin: 25px auto;
-  padding: 0 18px;
-}
+    header h1 {
+      margin: 0;
+      color: #fff;
+      font-size: 25px;
+    }
 
-.game-layout {
-  display: grid;
-  grid-template-columns: minmax(300px, 680px) minmax(250px, 360px);
-  gap: 24px;
-  align-items: start;
-}
+    main {
+      width: min(1100px, 96%);
+      margin: 25px auto;
+    }
 
-.panel {
-  background: #262421;
-  border-radius: 12px;
-  padding: 18px;
-  margin-bottom: 18px;
-}
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 620px) minmax(220px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
 
-.panel h2 {
-  margin-top: 0;
-  font-size: 18px;
-}
+    .panel {
+      background: #292f39;
+      border: 1px solid #3b4350;
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+    }
 
-.player-bar {
-  background: #262421;
-  border-radius: 8px;
-  padding: 13px;
-  margin-bottom: 10px;
-  display: flex;
-  justify-content: space-between;
-}
+    .panel h2 {
+      margin-top: 0;
+    }
 
-.rating {
-  color: #aaa;
-  font-size: 13px;
-}
+    .board-frame {
+      width: 100%;
+      max-width: 600px;
+      margin: 15px auto;
+      padding: 5px;
+      background: #111820;
+      border-radius: 5px;
+    }
 
-.board-frame {
-  width: 100%;
-  aspect-ratio: 1;
-  border: 5px solid #81b64c;
-  overflow: hidden;
-  margin: 12px auto;
-}
+    #board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+    }
 
-#board {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  gap: 0;
-  margin: 0;
-  padding: 0;
-}
+    #board .square {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "DejaVu Sans", "Segoe UI Symbol", sans-serif;
+      font-size: clamp(22px, 6vw, 58px);
+      line-height: 1;
+      cursor: pointer;
+      -webkit-text-fill-color: currentColor;
+      text-shadow: none;
+      opacity: 1;
+    }
 
-#board .square {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
-  font-size: clamp(30px, 6.5vw, 68px);
-  line-height: 1;
-  cursor: pointer;
-  text-shadow: none;
-  -webkit-text-stroke: 0;
-}
+    #board .light {
+      background: #eeeed2;
+    }
 
-#board .light { background: #ebecd0; }
-#board .dark { background: #779952; }
+    #board .dark {
+      background: #769656;
+    }
 
-/* PURE WHITE PIECES */
-#board .square.white-piece {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  -webkit-text-stroke: 0 !important;
-  text-shadow: none !important;
-  opacity: 1 !important;
-}
+    /* White pieces: solid white with a black outline */
+    #board .square.white-piece {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      -webkit-text-stroke: 1.5px #111111;
+      paint-order: stroke fill;
+      text-shadow: none !important;
+      opacity: 1 !important;
+    }
 
-/* PURE BLACK PIECES */
-#board .square.black-piece {
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-  -webkit-text-stroke: 0 !important;
-  text-shadow: none !important;
-  opacity: 1 !important;
-}
+    /* Black pieces: solid black */
+    #board .square.black-piece {
+      color: #111111 !important;
+      -webkit-text-fill-color: #111111 !important;
+      -webkit-text-stroke: 0;
+      text-shadow: none !important;
+      opacity: 1 !important;
+    }
 
-#board .selected {
-  background: #f6f669 !important;
-}
+    #board .selected {
+      background: #f6e65b !important;
+      outline: 4px solid #fff;
+      outline-offset: -4px;
+    }
 
-#board .target::after {
-  content: "";
-  width: 25%;
-  height: 25%;
-  border-radius: 50%;
-  background: rgba(20,60,20,.4);
-}
+    #board .target::after {
+      content: "";
+      width: 25%;
+      height: 25%;
+      border-radius: 50%;
+      background: rgba(20, 30, 20, 0.35);
+      position: absolute;
+    }
 
-#board .capture {
-  outline: 5px solid rgba(20,60,20,.45);
-  outline-offset: -5px;
-}
+    #board .capture {
+      box-shadow: inset 0 0 0 5px rgba(180, 40, 40, 0.75);
+    }
 
-#status {
-  color: #81b64c;
-  font-weight: bold;
-}
+    button {
+      cursor: pointer;
+    }
 
-#hint {
-  color: #aaa;
-}
+    .panel button,
+    input {
+      padding: 10px 13px;
+      border-radius: 6px;
+      border: 1px solid #505968;
+      margin: 4px 2px;
+    }
 
-button {
-  background: #81b64c;
-  color: #172313;
-  border: none;
-  border-radius: 7px;
-  padding: 11px 16px;
-  margin: 4px;
-  font-weight: bold;
-  cursor: pointer;
-}
+    .panel button {
+      background: #d6a94b;
+      color: #171717;
+      font-weight: bold;
+    }
 
-button:hover { background: #a3d160; }
+    .panel button:hover {
+      background: #edc36a;
+    }
 
-input, select {
-  width: 100%;
-  display: block;
-  padding: 11px;
-  margin: 8px 0 14px;
-  background: #302e2b;
-  border: 1px solid #55514b;
-  border-radius: 7px;
-  color: white;
-}
+    input {
+      width: 100%;
+      background: #171d26;
+      color: white;
+    }
 
-label {
-  color: #aaa;
-  font-size: 13px;
-}
+    #status {
+      color: #f0d27a;
+      font-weight: bold;
+    }
 
-#moves {
-  line-height: 2;
-  padding-left: 25px;
-}
+    #hint,
+    #coach {
+      color: #c4cbd5;
+    }
 
-.hidden { display: none !important; }
+    @media (max-width: 760px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
 
-@media(max-width:800px) {
-  .game-layout { grid-template-columns: 1fr; }
-  .page { padding: 0 10px; }
-}
-</style>
+      main {
+        width: 96%;
+        margin: 12px auto;
+      }
+
+      .panel {
+        padding: 12px;
+      }
+    }
+  </style>
 </head>
 
 <body>
+  <header>
+    <h1>♟ Chess Club</h1>
+  </header>
 
-<header>
-  <h1>♟ Chess Club</h1>
-</header>
+  <main>
+    <section class="game-layout">
 
-<main class="page">
-<section class="game-layout">
+      <div class="panel">
+        <h2>Chessboard</h2>
 
-<div>
-  <div class="player-bar">
-    <strong>♟ Computer</strong>
-    <span class="rating" id="opponentDisplay">1200 ELO</span>
-  </div>
+        <p id="status">Loading board...</p>
 
-  <div class="panel">
-    <h2>Play Chess</h2>
-    <p id="status">Loading board...</p>
+        <div class="board-frame">
+          <div id="board"></div>
+        </div>
 
-    <div class="board-frame">
-      <div id="board"></div>
-    </div>
+        <p id="hint">Loading chess game...</p>
+        <p id="coach"></p>
 
-    <p id="hint">Loading chess game...</p>
+        <div>
+          <button id="newGame" type="button">New Game</button>
+          <button id="undo" type="button">Undo</button>
+          <button id="flip" type="button">Flip Board</button>
+        </div>
 
-    <button id="newGame">New Game</button>
-    <button id="undo">Undo</button>
-    <button id="flip">Flip Board</button>
-  </div>
+        <h3>Moves</h3>
+        <div id="moves"></div>
+      </div>
 
-  <div class="player-bar">
-    <strong>♙ You</strong>
-    <span class="rating">White</span>
-  </div>
-</div>
+      <aside class="panel">
+        <h2>Player</h2>
 
-<aside>
-  <div class="panel">
-    <h2>Game Settings</h2>
-    <label for="coach">Difficulty</label>
-    <select id="coach">
-      <option value="easy">Easy</option>
-      <option value="medium" selected>Medium</option>
-      <option value="hard">Hard</option>
-    </select>
+        <div id="authPanel">
+          <p id="authMessage"></p>
 
-    <label for="opponentElo">Opponent ELO</label>
-    <input id="opponentElo" type="number" value="1200">
-  </div>
+          <h3>Create Account</h3>
+          <form id="registerForm">
+            <input name="username" placeholder="Username" required>
+            <input name="password" type="password" placeholder="Password" required>
+            <button type="submit">Register</button>
+          </form>
 
-  <div class="panel">
-    <h2>Move History</h2>
-    <ol id="moves"></ol>
-  </div>
+          <h3>Log In</h3>
+          <form id="loginForm">
+            <input name="username" placeholder="Username" required>
+            <input name="password" type="password" placeholder="Password" required>
+            <button type="submit">Log In</button>
+          </form>
+        </div>
 
-  <div class="panel">
-    <h2>Account</h2>
-    <div id="authPanel">
-      <p id="accountState">Guest</p>
+        <div id="profilePanel">
+          <p id="accountState"></p>
+          <h3 id="pName"></h3>
+          <p id="pElo"></p>
+          <p id="pRecord"></p>
+          <button id="logoutBtn" type="button">Log Out</button>
+        </div>
 
-      <form id="registerForm">
-        <h3>Create Account</h3>
-        <input name="username" placeholder="Username" required>
-        <input name="password" type="password" placeholder="Password" required>
-        <button type="submit">Register</button>
-      </form>
+        <h3>Opponent</h3>
+        <p id="opponentElo"></p>
 
-      <form id="loginForm">
-        <h3>Login</h3>
-        <input name="username" placeholder="Username" required>
-        <input name="password" type="password" placeholder="Password" required>
-        <button type="submit">Login</button>
-      </form>
+        <h3>Saved Games</h3>
+        <button id="loadGames" type="button">Load Games</button>
+        <div id="savedGames"></div>
+      </aside>
 
-      <p id="authMessage"></p>
-    </div>
+    </section>
+  </main>
 
-    <button id="logoutBtn" class="hidden">Logout</button>
-  </div>
-
-  <div class="panel hidden" id="profilePanel">
-    <h2>Your Profile</h2>
-    <p>Username: <span id="pName"></span></p>
-    <p>ELO: <span id="pElo"></span></p>
-    <p>Record: <span id="pRecord"></span></p>
-  </div>
-
-  <div class="panel">
-    <h2>Saved Games</h2>
-    <button id="loadGames">Load Games</button>
-    <ul id="savedGames"></ul>
-  </div>
-</aside>
-
-</section>
-</main>
-
-<script src="/static/app.js"></script>
+  <script src="/static/app.js"></script>
 </body>
 </html>
 
