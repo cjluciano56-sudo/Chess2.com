@@ -10,10 +10,11 @@ const startFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 let fen = startFen;
 let turn = "white";
+let playerColor = $("playerColor")?.value || "white";
 let selected = null;
 let legal = [];
 let pieces = {};
-let flipped = false;
+let flipped = playerColor === "black";
 let busy = false;
 let history = [];
 let finishedSaved = false;
@@ -31,18 +32,47 @@ async function api(path, data, method) {
   return result;
 }
 
+function botLevel() {
+  return Number($("botElo")?.value || 800);
+}
+
+function updateColorButtons() {
+  if ($("playerColor")) $("playerColor").value = playerColor;
+
+  $("chooseWhite")?.classList.toggle("active", playerColor === "white");
+  $("chooseBlack")?.classList.toggle("active", playerColor === "black");
+
+  if ($("selectedColor")) {
+    $("selectedColor").textContent =
+      playerColor === "white"
+        ? "You are playing as White"
+        : "You are playing as Black";
+  }
+}
+
+function chooseColor(color) {
+  if (color !== "white" && color !== "black") return;
+
+  playerColor = color;
+  updateColorButtons();
+}
+
+$("chooseWhite")?.addEventListener("click", () => chooseColor("white"));
+$("chooseBlack")?.addEventListener("click", () => chooseColor("black"));
+
 function statusText() {
-  if (!history.length) return "White to move";
-  const last = history[history.length - 1];
-  return last.over ? last.status :
-    (turn === "white" ? "White" : "Black") + " to move" +
-    (last.check ? " · Check" : "");
+  if (history.length) {
+    const last = history[history.length - 1];
+    if (last.over) return last.status || "Game over";
+  }
+
+  if (turn === playerColor) return "Your turn";
+  return "Computer's turn";
 }
 
 function render() {
   const board = $("board");
 
-  // Create the 64 squares only once.
   if (board.children.length !== 64) {
     board.replaceChildren();
 
@@ -65,10 +95,17 @@ function render() {
 
       button.dataset.square = square;
       button.setAttribute("aria-label", square);
+
       button.className =
         "square " + ((ri + fi) % 2 ? "dark" : "light");
 
       button.textContent = piece ? icons[piece.piece] : "";
+
+      if (piece) {
+        button.classList.add(
+          piece.color === "white" ? "white-piece" : "black-piece"
+        );
+      }
 
       if (selected === square) {
         button.classList.add("selected");
@@ -93,7 +130,7 @@ function render() {
   for (let i = 1; i < history.length; i += 2) {
     const li = document.createElement("li");
     li.textContent = Math.ceil(i / 2) + ". " +
-      history[i].san +
+      (history[i].san || "") +
       (history[i + 1] ? "  " + history[i + 1].san : "");
     $("moves").appendChild(li);
   }
@@ -101,29 +138,30 @@ function render() {
 
 async function loadPosition(nextFen) {
   const result = await api("/api/position", {fen:nextFen});
+
   fen = result.fen;
   turn = result.turn;
   pieces = result.pieces;
   legal = result.legal;
   selected = null;
+
   render();
   return result;
 }
 
-// One click listener for the permanent board.
 $("board").addEventListener("click", event => {
   const squareButton = event.target.closest("button.square");
   if (squareButton) tap(squareButton.dataset.square);
 });
 
 async function tap(square) {
-  if (busy || turn !== "white") return;
+  if (busy || turn !== playerColor) return;
 
   const piece = pieces[square];
 
   if (selected) {
     const move = legal.find(m =>
-      m.slice(0,2) === selected && m.slice(2,4) === square
+      m.slice(0, 2) === selected && m.slice(2, 4) === square
     );
 
     if (move) {
@@ -131,9 +169,11 @@ async function tap(square) {
 
       if (move.length === 5) {
         const choice = prompt("Promote to q, r, b, or n?", "q");
-        const promotion = ["q","r","b","n"].includes((choice || "q").toLowerCase())
-          ? (choice || "q").toLowerCase() : "q";
-        uci = move.slice(0,4) + promotion;
+        const promotion = ["q", "r", "b", "n"].includes(
+          (choice || "q").toLowerCase()
+        ) ? (choice || "q").toLowerCase() : "q";
+
+        uci = move.slice(0, 4) + promotion;
       }
 
       await humanMove(uci);
@@ -141,12 +181,12 @@ async function tap(square) {
     }
   }
 
-  if (piece && piece.color === "white") {
+  if (piece && piece.color === playerColor) {
     selected = square;
     $("hint").textContent = "Piece selected. Choose a highlighted square.";
   } else {
     selected = null;
-    $("hint").textContent = "Select a white piece.";
+    $("hint").textContent = "Select one of your pieces.";
   }
 
   render();
@@ -155,12 +195,14 @@ async function tap(square) {
 async function humanMove(uci) {
   try {
     const result = await api("/api/move", {fen, uci});
+
     history.push({...result});
     fen = result.fen;
     turn = result.turn;
     pieces = result.pieces;
     legal = result.legal;
     selected = null;
+
     render();
 
     if (result.over) {
@@ -174,6 +216,8 @@ async function humanMove(uci) {
 }
 
 async function bot() {
+  if (busy || turn === playerColor) return;
+
   busy = true;
   render();
   $("hint").textContent = "Computer is thinking…";
@@ -181,7 +225,7 @@ async function bot() {
   try {
     const result = await api("/api/bot-move", {
       fen,
-      level:$("coach").value
+      level:botLevel()
     });
 
     if (result.move) history.push({...result});
@@ -191,10 +235,14 @@ async function bot() {
     pieces = result.pieces;
     legal = result.legal;
     busy = false;
+
     render();
 
-    if (result.over) await finishGame(result);
-    else $("hint").textContent = "Your turn. Select a white piece.";
+    if (result.over) {
+      await finishGame(result);
+    } else {
+      $("hint").textContent = "Your turn. Select one of your pieces.";
+    }
   } catch (error) {
     busy = false;
     render();
@@ -203,19 +251,23 @@ async function bot() {
 }
 
 function pgnText() {
-  const moves = [];
-  for (let i = 0; i < history.length; i++) {
-    if (history[i].san) moves.push(history[i].san);
-  }
-  return moves.join(" ");
+  return history
+    .filter(item => item.san)
+    .map(item => item.san)
+    .join(" ");
 }
 
 async function finishGame(result) {
   if (finishedSaved) return;
   finishedSaved = true;
 
-  const outcome = result.result === "1-0" ? "win" :
-    result.result === "0-1" ? "loss" : "draw";
+  let outcome = "draw";
+
+  if (result.result === "1-0") {
+    outcome = playerColor === "white" ? "win" : "loss";
+  } else if (result.result === "0-1") {
+    outcome = playerColor === "black" ? "win" : "loss";
+  }
 
   if (!loggedIn) {
     $("hint").textContent = "Game over. Sign in to save your game.";
@@ -226,10 +278,13 @@ async function finishGame(result) {
     const saved = await api("/api/save-game", {
       result:outcome,
       pgn:pgnText(),
-      coach:$("coach").value,
-      opponentElo:Number($("opponentElo").value)
+      coach:String(botLevel()),
+      opponentElo:botLevel()
     });
-    $("hint").textContent = "Game saved. ELO change: " + saved.eloChange;
+
+    $("hint").textContent =
+      "Game saved. ELO change: " + saved.eloChange;
+
     await refreshProfile();
     await refreshGames();
   } catch (error) {
@@ -242,19 +297,34 @@ async function refreshProfile() {
     const result = await api("/api/profile");
     loggedIn = !!result.user;
 
-    $("authPanel").querySelectorAll("form").forEach(form =>
-      form.classList.toggle("hidden", loggedIn)
-    );
+    $("authPanel").querySelectorAll("form").forEach(form => {
+      form.classList.toggle("hidden", loggedIn);
+    });
 
     $("logoutBtn").classList.toggle("hidden", !loggedIn);
     $("profilePanel").classList.toggle("hidden", !loggedIn);
-    $("accountState").textContent = result.user ? result.user.username : "Guest";
+
+    $("accountState").textContent =
+      result.user ? result.user.username : "Guest";
 
     if (result.user) {
       $("pName").textContent = result.user.username;
       $("pElo").textContent = result.user.elo;
       $("pRecord").textContent =
         `${result.user.wins}–${result.user.losses}–${result.user.draws}`;
+
+      if ($("playerRating")) {
+        $("playerRating").textContent = result.user.elo;
+      }
+      if ($("winCount")) {
+        $("winCount").textContent = result.user.wins;
+      }
+      if ($("lossCount")) {
+        $("lossCount").textContent = result.user.losses;
+      }
+      if ($("drawCount")) {
+        $("drawCount").textContent = result.user.draws;
+      }
     }
   } catch (error) {
     $("authMessage").textContent = error.message;
@@ -270,7 +340,8 @@ async function refreshGames() {
 
     result.games.forEach(game => {
       const li = document.createElement("li");
-      li.textContent = `${game.result} vs ${game.coach} · ${game.created_at}`;
+      li.textContent =
+        `${game.result} vs ${game.coach} · ${game.created_at}`;
       $("savedGames").appendChild(li);
     });
   } catch (error) {
@@ -291,6 +362,7 @@ for (const [id, path] of [
         username:form.get("username"),
         password:form.get("password")
       });
+
       $("authMessage").textContent = "Signed in successfully.";
       await refreshProfile();
       await refreshGames();
@@ -305,27 +377,51 @@ $("logoutBtn").onclick = async () => {
   await refreshProfile();
 };
 
-$("newGame").onclick = async () => {
+async function startNewGame() {
   try {
-    history = [];
-    finishedSaved = false;
     busy = false;
-    await loadPosition(startFen);
+    finishedSaved = false;
     history = [];
-    $("hint").textContent = "New game. You're White.";
+
+    flipped = playerColor === "black";
+
+    const result = await loadPosition(startFen);
+    history = [{...result}];
+
+    $("hint").textContent =
+      playerColor === "white"
+        ? "New game. You are White. Your move!"
+        : "New game. You are Black. Computer moves first!";
+
+    if (turn !== playerColor) {
+      await bot();
+    }
   } catch (error) {
     $("hint").textContent = error.message;
   }
+}
+
+$("newGame").onclick = startNewGame;
+
+$("applySettings").onclick = async () => {
+  updateColorButtons();
+  await startNewGame();
 };
 
 $("undo").onclick = async () => {
-  if (history.length) {
+  if (history.length <= 1 || busy) return;
+
+  history.pop();
+
+  if (history.length > 1) {
     history.pop();
-    const previousFen = history.length ? history[history.length - 1].fen : startFen;
-    history.pop();
-    finishedSaved = false;
-    await loadPosition(previousFen);
   }
+
+  finishedSaved = false;
+
+  const previousFen = history[history.length - 1].fen;
+  await loadPosition(previousFen);
+  $("hint").textContent = "Move undone.";
 };
 
 $("flip").onclick = () => {
@@ -337,11 +433,22 @@ $("loadGames").onclick = refreshGames;
 
 (async () => {
   try {
+    updateColorButtons();
+
     const result = await loadPosition(startFen);
     history = [{...result}];
+
     await refreshProfile();
     await refreshGames();
-    $("hint").textContent = "Board ready. Select a white piece to begin.";
+
+    $("hint").textContent =
+      playerColor === "white"
+        ? "Board ready. You are White."
+        : "Board ready. You are Black.";
+
+    if (turn !== playerColor) {
+      await bot();
+    }
   } catch (error) {
     $("status").textContent = "Board could not load";
     $("hint").textContent = error.message;
